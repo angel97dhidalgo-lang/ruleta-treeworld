@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ruleta de Premios - TreeWorld</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #111;
+      color: #fff;
+    }
+    canvas {
+      margin-top: 20px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎁 Ruleta de Premios - TreeWorld</h1>
+  <canvas id="ruleta" width="500" height="500"></canvas>
+  <br>
+  <button onclick="girar()">🎡 Girar</button>
+
+  <p id="resultado"></p>
+
+  <script>
+    const premios = [
+      "100 monedas",
+      "Espada especial",
+      "Skin exclusiva",
+      "Nada 😢",
+      "50 gemas",
+      "Pase VIP 1 día",
+      "Llave misteriosa",
+      "200 monedas"
+    ];
+
+    const canvas = document.getElementById("ruleta");
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    const radius = size / 2;
+    const anguloPorPremio = (2 * Math.PI) / premios.length;
+
+    function dibujarRuleta() {
+      for (let i = 0; i < premios.length; i++) {
+        ctx.beginPath();
+        ctx.moveTo(radius, radius);
+        ctx.arc(
+          radius,
+          radius,
+          radius,
+          i * anguloPorPremio,
+          (i + 1) * anguloPorPremio
+        );
+        ctx.fillStyle = i % 2 === 0 ? "#ff4757" : "#ffa502";
+        ctx.fill();
+        ctx.save();
+        ctx.translate(radius, radius);
+        ctx.rotate(i * anguloPorPremio + anguloPorPremio / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#fff";
+        ctx.font = "16px Arial";
+        ctx.fillText(premios[i], radius - 10, 10);
+        ctx.restore();
+      }
+    }
+
+    dibujarRuleta();
+
+    let girando = false;
+
+    function girar() {
+      if (girando) return;
+      girando = true;
+
+      let anguloFinal = Math.random() * 2 * Math.PI;
+      let vueltas = 5 + Math.random() * 5;
+      let angulo = 0;
+      let velocidad = 0.2;
+
+      const animar = () => {
+        ctx.clearRect(0, 0, size, size);
+        ctx.save();
+        ctx.translate(radius, radius);
+        ctx.rotate(angulo);
+        ctx.translate(-radius, -radius);
+        dibujarRuleta();
+        ctx.restore();
+
+        angulo += velocidad;
+        velocidad *= 0.99;
+
+        if (velocidad < 0.002) {
+          const premioIndex = Math.floor(
+            ((2 * Math.PI - (angulo % (2 * Math.PI))) / anguloPorPremio) % premios.length
+          );
+          document.getElementById("resultado").innerText =
+            "¡Ganaste: " + premios[premioIndex] + "!";
+          girando = false;
+          return;
+        }
+        requestAnimationFrame(animar);
+      };
+      animar();
+    }
+  </script>
+</body>
+</html>
